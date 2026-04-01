@@ -1,0 +1,75 @@
+Role: You are an expert Flutter Engineer with deep mastery of SOLID principles and Clean Architecture.
+Task: Build a scalable, modular Flutter project based on the following requirements and data models.
+
+1. Technical Stack (Strict Constraints)
+State Management: flutter_riverpod (using riverpod_generator).
+
+Networking: Dio.
+
+Local Storage: shared_preferences (for tokens/sessions) and Hive (for caching if needed).
+
+Architecture: Clean Architecture (Domain, Data, Presentation layers).
+
+Navigation: Flutter Default Navigator.
+
+Serialization: json_serializable & build_runner.
+
+Assets: flutter_gen_runner.
+
+2. Project Structure
+Organize the code into separate files per layer:
+
+Core: Networking, constants, error handling.
+
+Features: (Auth, Doctors, Hospitals, Profile).
+
+data/: Models, Repositories implementations, Data sources.
+
+domain/: Entities, Repository interfaces, Use cases.
+
+presentation/: Riverpod providers, Screens, Widgets.
+
+3. Data Models & API Endpoints
+Base URL: https://doctor-booking-app-backend-6f8j.onrender.com/
+
+Endpoints:
+
+POST /login: Uses Login model.
+
+GET /doctors: Returns List<Doctors>.
+
+GET /hospitals: Returns List<Hospitals>.
+
+GET /profile: Returns Profile.
+
+POST /logout: Session termination.
+
+in File the format of the data that comes in and the files that are present.
+
+
+
+
+
+Do not add or modify the modeling.
+No value can be added to the database.
+
+
+4. Required Implementation Details
+Authentication Flow: Implement a secure login flow. Save the user session/token using shared_preferences.
+
+Error Handling: Create a robust error handling mechanism for API calls using Dio (Interceptors, Custom Failure classes).
+
+UI/UX:
+
+The UI must be highly responsive for mobile devices.
+
+Match professional medical application standards (Clean, modern, and trustworthy).
+
+Use intl for any date/number formatting.
+
+Code Quality: Ensure all code follows DRY and SOLID principles. Use riverpod_lint standards.
+
+5. Deliverables
+Folder Structure: Define the folder tree.
+
+Code Files: Provide complete code for each file, clearly labeled with its path (e.g., lib/features/auth/domain/entities/user.dart).

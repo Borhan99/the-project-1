@@ -1,0 +1,287 @@
+Role: You are an expert Flutter Engineer with deep mastery of SOLID principles and Clean Architecture.
+Task: Build a scalable, modular Flutter project based on the following requirements and data models.
+
+1. Technical Stack (Strict Constraints)
+State Management: flutter_riverpod (using riverpod_generator).
+
+Networking: Dio.
+
+Local Storage: shared_preferences (for tokens/sessions) and Hive (for caching if needed).
+
+Architecture: Clean Architecture (Domain, Data, Presentation layers).
+
+Navigation: Flutter Default Navigator.
+
+Serialization: json_serializable & build_runner.
+
+Assets: flutter_gen_runner.
+
+2. Project Structure
+Organize the code into separate files per layer:
+
+Core: Networking, constants, error handling.
+
+Features: (Auth, Doctors, Hospitals, Profile).
+
+data/: Models, Repositories implementations, Data sources.
+
+domain/: Entities, Repository interfaces, Use cases.
+
+presentation/: Riverpod providers, Screens, Widgets.
+
+3. Data Models & API Endpoints
+Base URL: https://doctor-booking-app-backend-6f8j.onrender.com/
+
+Endpoints:
+
+POST /login: Uses Login model.
+
+GET /doctors: Returns List<Doctors>.
+
+GET /hospitals: Returns List<Hospitals>.
+
+GET /profile: Returns Profile.
+
+POST /logout: Session termination.
+
+This is the format of the data that comes in and the files that are present.
+
+List<DoctorModel> doctorModelFromMap(String str) =>
+    List<DoctorModel>.from(json.decode(str).map((x) => DoctorModel.fromMap(x)));
+
+String doctorModelToMap(List<DoctorModel> data) =>
+    json.encode(List<dynamic>.from(data.map((x) => x.toMap())));
+
+class DoctorModel {
+  final int id;
+  final String name;
+  final String specialization;
+  final String image;
+  final String location;
+  final int patientsCount;
+  final int experienceRate;
+  final int rating;
+  final String about;
+  final WorkingTime workingTime;
+  final List<Review> reviews;
+
+  DoctorModel({
+    required this.id,
+    required this.name,
+    required this.specialization,
+    required this.image,
+    required this.location,
+    required this.patientsCount,
+    required this.experienceRate,
+    required this.rating,
+    required this.about,
+    required this.workingTime,
+    required this.reviews,
+  });
+
+  factory DoctorModel.fromMap(Map<String, dynamic> json) => DoctorModel(
+    id: json["id"],
+    name: json["name"],
+    specialization: json["specialization"],
+    image: json["image"],
+    location: json["location"]!,
+    patientsCount: json["patients_count"],
+    experienceRate: json["experience_rate"],
+    rating: json["rating"],
+    about: json["about"],
+    workingTime: workingTimeValues.map[json["working_time"]]!,
+    reviews: List<Review>.from(json["reviews"].map((x) => Review.fromMap(x))),
+  );
+
+  Map<String, dynamic> toMap() => {
+    "id": id,
+    "name": name,
+    "specialization": specialization,
+    "image": image,
+    "location": locationValues.reverse[location],
+    "patients_count": patientsCount,
+    "experience_rate": experienceRate,
+    "rating": rating,
+    "about": about,
+    "working_time": workingTimeValues.reverse[workingTime],
+    "reviews": List<dynamic>.from(reviews.map((x) => x.toMap())),
+  };
+}
+
+enum Location {
+  HEALTH_TOWERS_CHICAGO_IL,
+  MEDICAL_PLAZA_NEW_YORK_NY,
+  UNITY_CLINIC_HOUSTON_TX,
+  WELLNESS_CENTER_LOS_ANGELES_CA,
+}
+
+final locationValues = EnumValues({
+  "Health Towers, Chicago, IL": Location.HEALTH_TOWERS_CHICAGO_IL,
+  "Medical Plaza, New York, NY": Location.MEDICAL_PLAZA_NEW_YORK_NY,
+  "Unity Clinic, Houston, TX": Location.UNITY_CLINIC_HOUSTON_TX,
+  "Wellness Center, Los Angeles, CA": Location.WELLNESS_CENTER_LOS_ANGELES_CA,
+});
+
+class Review {
+  final int id;
+  final String username;
+  final int rating;
+  final String reviewBody;
+
+  Review({
+    required this.id,
+    required this.username,
+    required this.rating,
+    required this.reviewBody,
+  });
+
+  factory Review.fromMap(Map<String, dynamic> json) => Review(
+    id: json["id"],
+    username: json["username"],
+    rating: json["rating"],
+    reviewBody: json["review_body"],
+  );
+
+  Map<String, dynamic> toMap() => {
+    "id": id,
+    "username": username,
+    "rating": rating,
+    "review_body": reviewBody,
+  };
+}
+
+enum WorkingTime { MONDAY_FRIDAY_0800_AM_1800_PM }
+
+final workingTimeValues = EnumValues({
+  "Monday-Friday, 08.00 AM-18.00 PM": WorkingTime.MONDAY_FRIDAY_0800_AM_1800_PM,
+});
+
+class EnumValues<T> {
+  Map<String, T> map;
+  late Map<T, String> reverseMap;
+
+  EnumValues(this.map);
+
+  Map<T, String> get reverse {
+    reverseMap = map.map((k, v) => MapEntry(v, k));
+    return reverseMap;
+  }
+}
+
+
+List<MedicalModel> medicalModelFromMap(String str) => List<MedicalModel>.from(
+  json.decode(str).map((x) => MedicalModel.fromMap(x)),
+);
+
+String medicalModelToMap(List<MedicalModel> data) =>
+    json.encode(List<dynamic>.from(data.map((x) => x.toMap())));
+
+class MedicalModel {
+  final int id;
+  final String name;
+  final String? image;
+  final String? location;
+  final int rating;
+  final int reviewsCount;
+  final String distance;
+
+  MedicalModel({
+    required this.id,
+    required this.name,
+    required this.image,
+    required this.location,
+    required this.rating,
+    required this.reviewsCount,
+    required this.distance,
+  });
+
+  factory MedicalModel.fromMap(Map<String, dynamic> json) => MedicalModel(
+    id: json["id"],
+    name: json["name"],
+    image: json["image"],
+    location: json["location"]!,
+    rating: json["rating"],
+    reviewsCount: json["reviews_count"],
+    distance: json["distance"],
+  );
+
+  Map<String, dynamic> toMap() => {
+    "id": id,
+    "name": name,
+    "image": image,
+    "location": location,
+    "rating": rating,
+    "reviews_count": reviewsCount,
+    "distance": distance,
+  };
+}
+
+// enum Location {
+//   CENTRAL_SQUARE_BOSTON_MA,
+//   EAST_SIDE_PARK_MIAMI_FL,
+//   NORTH_DISTRICT_SEATTLE_WA,
+// }
+
+// final locationValues = EnumValues({
+//   "Central Square, Boston, MA": Location.CENTRAL_SQUARE_BOSTON_MA,
+//   "East Side Park, Miami, FL": Location.EAST_SIDE_PARK_MIAMI_FL,
+//   "North District, Seattle, WA": Location.NORTH_DISTRICT_SEATTLE_WA,
+// });
+
+class EnumValues<T> {
+  Map<String, T> map;
+  late Map<T, String> reverseMap;
+
+  EnumValues(this.map);
+
+  Map<T, String> get reverse {
+    reverseMap = map.map((k, v) => MapEntry(v, k));
+    return reverseMap;
+  }
+}
+
+
+Login loginFromMap(String str) => Login.fromMap(json.decode(str));
+
+String loginToMap(Login data) => json.encode(data.toMap());
+
+class Login {
+  final String email;
+  final String password;
+
+  Login({required this.email, required this.password});
+
+  factory Login.fromMap(Map<String, dynamic> json) =>
+      Login(email: json["email"], password: json["password"]);
+
+  Map<String, dynamic> toMap() => {"email": email, "password": password};
+}
+
+
+
+
+
+
+Do not add or modify the modeling.
+No value can be added to the database.
+
+
+4. Required Implementation Details
+Authentication Flow: Implement a secure login flow. Save the user session/token using shared_preferences.
+
+Error Handling: Create a robust error handling mechanism for API calls using Dio (Interceptors, Custom Failure classes).
+
+UI/UX:
+
+The UI must be highly responsive for mobile devices.
+
+Match professional medical application standards (Clean, modern, and trustworthy).
+
+Use intl for any date/number formatting.
+
+Code Quality: Ensure all code follows DRY and SOLID principles. Use riverpod_lint standards.
+
+5. Deliverables
+Folder Structure: Define the folder tree.
+
+Code Files: Provide complete code for each file, clearly labeled with its path (e.g., lib/features/auth/domain/entities/user.dart).

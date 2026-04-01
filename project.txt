@@ -1,0 +1,3224 @@
+## File Structure
+```
+the_project/
+└── lib
+    └── features
+        ├── Booking
+        │   └── presentation
+        │       ├── views
+        │       │   └── my_bookings.dart
+        │       └── widgets
+        │           └── booking_card.dart
+        ├── details
+        │   └── presentation
+        │       ├── views
+        │       │   └── doctor_details_screen.dart
+        │       └── widgets
+        │           └── booking_success_dialog.dart
+        ├── favorite
+        │   └── presentation
+        │       ├── providers
+        │       │   ├── favorite_provider.dart
+        │       │   └── favorite_provider.g.dart
+        │       ├── views
+        │       │   └── favorite.dart
+        │       └── widgets
+        │           └── doctor_card.dart
+        ├── home
+        │   ├── domain
+        │   │   └── models
+        │   │       └── entities
+        │   │           ├── doctor_model.dart
+        │   │           └── medical_model.dart
+        │   └── presentation
+        │       ├── views
+        │       │   └── home.dart
+        │       └── widgets
+        │           ├── doctor_card.dart
+        │           ├── home_banner_slider.dart
+        │           ├── home_bottom_nav.dart
+        │           ├── home_header.dart
+        │           ├── home_search_bar.dart
+        │           ├── hospital_card.dart
+        │           ├── medical.dart
+        │           └── section_header.dart
+        ├── login
+        │   ├── data
+        │   │   └── auth_repository_impl.dart
+        │   ├── domain
+        │   │   ├── models
+        │   │   │   └── entities
+        │   │   │       └── login_model.dart
+        │   │   └── repositories
+        │   │       └── auth_repository.dart
+        │   └── presentation
+        │       ├── providers
+        │       │   └── auth_provider.dart
+        │       └── views
+        │           └── login.dart
+        ├── map
+        │   └── presentation
+        │       └── views
+        │           └── map.dart
+        ├── onboarding
+        │   └── presentation
+        │       ├── views
+        │       │   └── onboarding.dart
+        │       └── widgets
+        │           └── on_boarding_content.dart
+        ├── profile
+        │   └── presentation
+        │       ├── providers
+        │       │   └── profile_provider.dart
+        │       └── views
+        │           └── profile_page.dart
+        ├── search
+        │   ├── domain
+        │   │   └── repositories
+        │   │       └── doctor_repository.dart
+        │   └── presentation
+        │       ├── providers
+        │       │   ├── search_provider.dart
+        │       │   └── search_provider.g.dart
+        │       ├── views
+        │       │   ├── search.dart
+        │       │   └── sss.dart
+        │       └── widgets
+        │           └── doctor_card.dart
+        └── splash
+            └── presentation
+                └── views
+                    └── splash.dart
+```
+
+### `lib\features\Booking\presentation\views\my_bookings.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:the_project/core/providers/doctors_provider.dart';
+import 'package:the_project/features/home/presentation/views/home.dart';
+
+import '../widgets/booking_card.dart';
+
+class MyBookingsPage extends ConsumerWidget {
+  const MyBookingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final doctorsAsync = ref.watch(doctorsProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: InkWell(
+          onTap: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => HomePage()),
+            );
+          },
+          child: const Icon(Icons.arrow_back, color: Colors.black87),
+        ),
+        title: const Text(
+          'My Bookings',
+          style: TextStyle(
+            color: Color(0xFF1A2536),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
+      body: doctorsAsync.when(
+        data: (doctors) => ListView.builder(
+          itemCount: doctors.length,
+          itemBuilder: (context, index) {
+            final dates = [
+              "May 22, 2023 - 10.00 AM",
+              "June 14, 2023 - 15.00 PM",
+              "June 21, 2023 - 10.00 AM",
+            ];
+            return BookingCard(
+              doctor: doctors[index],
+              date: dates[index % dates.length],
+            );
+          },
+        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (err, stack) => Center(child: Text('Error: $err')),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: const Color(0xFF1A2536),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: ''),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.location_on_outlined),
+            label: '',
+          ),
+          BottomNavigationBarItem(icon: Icon(Icons.calendar_month), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: ''),
+        ],
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\Booking\presentation\widgets\booking_card.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:the_project/features/home/domain/models/entities/doctor_model.dart';
+
+class BookingCard extends StatelessWidget {
+  final DoctorModel doctor;
+  final String date;
+
+  const BookingCard({super.key, required this.doctor, required this.date});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              date,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            ),
+            const Divider(height: 24),
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    doctor.image,
+                    width: 80,
+                    height: 80,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        doctor.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        doctor.specialization,
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.location_on,
+                            size: 14,
+                            color: Colors.grey,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              doctor.location,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(
+                    0xFF1A2536,
+                  ), 
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                child: const Text('Re-Book'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\details\presentation\views\doctor_details_screen.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:the_project/core/providers/doctors_provider.dart';
+import 'package:the_project/features/home/domain/models/entities/doctor_model.dart';
+import 'package:the_project/features/home/presentation/views/home.dart';
+
+class DoctorDetailsPage extends ConsumerWidget {
+  final int index;
+
+  const DoctorDetailsPage({super.key, required this.index});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final doctorsAsync = ref.watch(doctorsProvider);
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        leading: InkWell(
+          onTap: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => HomePage()),
+            );
+          },
+          child: const Icon(Icons.arrow_back, color: Colors.black87),
+        ),
+        title: const Text(
+          "Doctor Details",
+          style: TextStyle(color: Colors.black),
+        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: doctorsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (err, stack) => Center(child: Text('Error: $err')),
+        data: (doctorsList) {
+          if (doctorsList.isEmpty) {
+            return const Center(child: Text("No doctors found"));
+          }
+
+          final doctor = doctorsList[index];
+
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(context, doctor),
+                const SizedBox(height: 20),
+                _buildStatsCard(doctor),
+                _buildAboutSection(doctor),
+                _buildWorkingTime(),
+                _buildReviews(doctor),
+                const SizedBox(height: 20),
+              ],
+            ),
+          );
+        },
+      ),
+      bottomNavigationBar: _buildBookingButton(context),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, DoctorModel doctor) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(
+                doctor.image,
+                width: 90,
+                height: 90,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) =>
+                    Container(color: Colors.grey, width: 90, height: 90),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    doctor.name,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    doctor.specialization,
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on,
+                        size: 14,
+                        color: Colors.blue,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          doctor.location,
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatsCard(DoctorModel doctor) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        _statItem(Icons.people, "${doctor.patientsCount}+", "Patients"),
+        _statItem(
+          Icons.workspace_premium,
+          "${doctor.experienceRate}+",
+          "Experience",
+        ),
+        _statItem(Icons.star, "${doctor.rating}", "Rating"),
+        _statItem(Icons.chat_bubble, "${doctor.reviews.length}", "Reviews"),
+      ],
+    );
+  }
+
+  Widget _statItem(IconData icon, String value, String label) {
+    return Column(
+      children: [
+        CircleAvatar(
+          backgroundColor: const Color(0xFFF0F4F8),
+          child: Icon(icon, color: const Color(0xFF1A2A3A), size: 20),
+        ),
+        const SizedBox(height: 8),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11)),
+      ],
+    );
+  }
+
+  Widget _buildAboutSection(DoctorModel doctor) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "About me",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            doctor.about,
+            style: const TextStyle(color: Colors.grey, height: 1.5),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWorkingTime() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Working Time",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 8),
+          Text(
+            "Monday-Friday, 08.00 AM-18.00 PM",
+            style: TextStyle(color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReviews(DoctorModel doctor) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Reviews",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                "See All",
+                style: TextStyle(color: Colors.blue, fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (doctor.reviews.isNotEmpty)
+            ...doctor.reviews
+                .take(1)
+                .map(
+                  (review) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const CircleAvatar(backgroundColor: Colors.grey),
+                    title: Text(
+                      review.username,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(review.reviewBody),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.star, color: Colors.orange, size: 16),
+                        Text("${review.rating}"),
+                      ],
+                    ),
+                  ),
+                ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBookingButton(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF1A2A3A),
+          minimumSize: const Size(double.infinity, 56),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        onPressed: () {},
+        child: const Text(
+          "Book Appointment",
+          style: TextStyle(color: Colors.white, fontSize: 16),
+        ),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\details\presentation\widgets\booking_success_dialog.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+void showSuccessDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (context) => Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircleAvatar(
+              radius: 40,
+              backgroundColor: Color(0xFFD4EBE7),
+              child: Icon(
+                Icons.check_circle,
+                color: Color(0xFF4DB6AC),
+                size: 50,
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              "Congratulations!",
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              "Your appointment with Dr. David Patel is confirmed for June 30, 2023 at 10:00 AM.",
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1A2A3A),
+                minimumSize: const Size(double.infinity, 50),
+              ),
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Done"),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+```
+
+### `lib\features\favorite\presentation\providers\favorite_provider.dart`
+
+```dart
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:the_project/features/home/domain/models/entities/doctor_model.dart';
+import 'package:the_project/core/providers/doctors_provider.dart';
+
+part 'favorite_provider.g.dart';
+
+@riverpod
+class DoctorNotifier extends _$DoctorNotifier {
+  @override
+  FutureOr<List<DoctorModel>> build() async {
+    // 1. نحن نراقب الـ FutureProvider مباشرة
+    // 2. بما أن build ترجع FutureOr، فهي ستنتظر انتهاء الـ doctorsProvider تلقائياً
+    final List<DoctorModel> doctors = await ref.watch(doctorsProvider.future);
+
+    return doctors;
+  }
+}
+
+```
+
+### `lib\features\favorite\presentation\providers\favorite_provider.g.dart`
+
+```dart
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'favorite_provider.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(DoctorNotifier)
+final doctorProvider = DoctorNotifierProvider._();
+
+final class DoctorNotifierProvider
+    extends $AsyncNotifierProvider<DoctorNotifier, List<DoctorModel>> {
+  DoctorNotifierProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'doctorProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$doctorNotifierHash();
+
+  @$internal
+  @override
+  DoctorNotifier create() => DoctorNotifier();
+}
+
+String _$doctorNotifierHash() => r'a99a378b22ae1fc490b3cb8b612a556d3c34421a';
+
+abstract class _$DoctorNotifier extends $AsyncNotifier<List<DoctorModel>> {
+  FutureOr<List<DoctorModel>> build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<List<DoctorModel>>, List<DoctorModel>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<List<DoctorModel>>, List<DoctorModel>>,
+              AsyncValue<List<DoctorModel>>,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}
+
+```
+
+### `lib\features\favorite\presentation\views\favorite.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:the_project/core/providers/doctors_provider.dart';
+import 'package:the_project/features/home/presentation/views/home.dart';
+
+import '../widgets/doctor_card.dart';
+
+class FavoritePage extends ConsumerWidget {
+  const FavoritePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final doctorsAsync = ref.watch(doctorsProvider);
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        leading: InkWell(
+          onTap: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => HomePage()),
+            );
+          },
+          child: const Icon(Icons.arrow_back, color: Colors.black87),
+        ),
+        title: const Text(
+          "Favorite",
+          style: TextStyle(
+            color: Color(0xFF334155),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: doctorsAsync.when(
+              data: (doctors) => ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: doctors.length,
+                itemBuilder: (context, index) =>
+                    DoctorCard(doctor: doctors[index]),
+              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, stack) => Center(child: Text('Error: $err')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\favorite\presentation\widgets\doctor_card.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:the_project/features/home/domain/models/entities/doctor_model.dart';
+
+class DoctorCard extends StatelessWidget {
+  final DoctorModel doctor;
+
+  const DoctorCard({super.key, required this.doctor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              doctor.image,
+              width: 100,
+              height: 100,
+              fit: BoxFit.cover,
+              errorBuilder: (c, e, s) =>
+                  Container(color: Colors.grey[200], width: 100, height: 100),
+            ),
+          ),
+          const SizedBox(width: 16),
+          
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        " ${doctor.name}",
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.favorite_border,
+                      size: 20,
+                      color: Colors.grey,
+                    ),
+                  ],
+                ),
+                const Divider(height: 12),
+                Text(
+                  doctor.specialization,
+                  style: const TextStyle(color: Colors.blueGrey, fontSize: 14),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on, size: 14, color: Colors.grey),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        doctor.location,
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(Icons.star, color: Colors.orange, size: 18),
+                    const SizedBox(width: 4),
+                    Text(
+                      doctor.rating.toString(),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "|  ${doctor.reviews.length} Reviews",
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\home\domain\models\entities\doctor_model.dart`
+
+```dart
+import 'dart:convert';
+
+List<DoctorModel> doctorModelFromMap(String str) =>
+    List<DoctorModel>.from(json.decode(str).map((x) => DoctorModel.fromMap(x)));
+
+String doctorModelToMap(List<DoctorModel> data) =>
+    json.encode(List<dynamic>.from(data.map((x) => x.toMap())));
+
+class DoctorModel {
+  final int id;
+  final String name;
+  final String specialization;
+  final String image;
+  final String location;
+  final int patientsCount;
+  final int experienceRate;
+  final int rating;
+  final String about;
+  final WorkingTime workingTime;
+  final List<Review> reviews;
+
+  DoctorModel({
+    required this.id,
+    required this.name,
+    required this.specialization,
+    required this.image,
+    required this.location,
+    required this.patientsCount,
+    required this.experienceRate,
+    required this.rating,
+    required this.about,
+    required this.workingTime,
+    required this.reviews,
+  });
+
+  factory DoctorModel.fromMap(Map<String, dynamic> json) => DoctorModel(
+    id: json["id"],
+    name: json["name"],
+    specialization: json["specialization"],
+    image: json["image"],
+    location: json["location"]!,
+    patientsCount: json["patients_count"],
+    experienceRate: json["experience_rate"],
+    rating: json["rating"],
+    about: json["about"],
+    workingTime: workingTimeValues.map[json["working_time"]]!,
+    reviews: List<Review>.from(json["reviews"].map((x) => Review.fromMap(x))),
+  );
+
+  Map<String, dynamic> toMap() => {
+    "id": id,
+    "name": name,
+    "specialization": specialization,
+    "image": image,
+    "location": locationValues.reverse[location],
+    "patients_count": patientsCount,
+    "experience_rate": experienceRate,
+    "rating": rating,
+    "about": about,
+    "working_time": workingTimeValues.reverse[workingTime],
+    "reviews": List<dynamic>.from(reviews.map((x) => x.toMap())),
+  };
+}
+
+enum Location {
+  HEALTH_TOWERS_CHICAGO_IL,
+  MEDICAL_PLAZA_NEW_YORK_NY,
+  UNITY_CLINIC_HOUSTON_TX,
+  WELLNESS_CENTER_LOS_ANGELES_CA,
+}
+
+final locationValues = EnumValues({
+  "Health Towers, Chicago, IL": Location.HEALTH_TOWERS_CHICAGO_IL,
+  "Medical Plaza, New York, NY": Location.MEDICAL_PLAZA_NEW_YORK_NY,
+  "Unity Clinic, Houston, TX": Location.UNITY_CLINIC_HOUSTON_TX,
+  "Wellness Center, Los Angeles, CA": Location.WELLNESS_CENTER_LOS_ANGELES_CA,
+});
+
+class Review {
+  final int id;
+  final String username;
+  final int rating;
+  final String reviewBody;
+
+  Review({
+    required this.id,
+    required this.username,
+    required this.rating,
+    required this.reviewBody,
+  });
+
+  factory Review.fromMap(Map<String, dynamic> json) => Review(
+    id: json["id"],
+    username: json["username"],
+    rating: json["rating"],
+    reviewBody: json["review_body"],
+  );
+
+  Map<String, dynamic> toMap() => {
+    "id": id,
+    "username": username,
+    "rating": rating,
+    "review_body": reviewBody,
+  };
+}
+
+enum WorkingTime { MONDAY_FRIDAY_0800_AM_1800_PM }
+
+final workingTimeValues = EnumValues({
+  "Monday-Friday, 08.00 AM-18.00 PM": WorkingTime.MONDAY_FRIDAY_0800_AM_1800_PM,
+});
+
+class EnumValues<T> {
+  Map<String, T> map;
+  late Map<T, String> reverseMap;
+
+  EnumValues(this.map);
+
+  Map<T, String> get reverse {
+    reverseMap = map.map((k, v) => MapEntry(v, k));
+    return reverseMap;
+  }
+}
+
+```
+
+### `lib\features\home\domain\models\entities\medical_model.dart`
+
+```dart
+import 'dart:convert';
+
+List<MedicalModel> medicalModelFromMap(String str) => List<MedicalModel>.from(
+  json.decode(str).map((x) => MedicalModel.fromMap(x)),
+);
+
+String medicalModelToMap(List<MedicalModel> data) =>
+    json.encode(List<dynamic>.from(data.map((x) => x.toMap())));
+
+class MedicalModel {
+  final int id;
+  final String name;
+  final String? image;
+  final String? location;
+  final int rating;
+  final int reviewsCount;
+  final String distance;
+
+  MedicalModel({
+    required this.id,
+    required this.name,
+    required this.image,
+    required this.location,
+    required this.rating,
+    required this.reviewsCount,
+    required this.distance,
+  });
+
+  factory MedicalModel.fromMap(Map<String, dynamic> json) => MedicalModel(
+    id: json["id"],
+    name: json["name"],
+    image: json["image"],
+    location: json["location"]!,
+    rating: json["rating"],
+    reviewsCount: json["reviews_count"],
+    distance: json["distance"],
+  );
+
+  Map<String, dynamic> toMap() => {
+    "id": id,
+    "name": name,
+    "image": image,
+    "location": location,
+    "rating": rating,
+    "reviews_count": reviewsCount,
+    "distance": distance,
+  };
+}
+
+// enum Location {
+//   CENTRAL_SQUARE_BOSTON_MA,
+//   EAST_SIDE_PARK_MIAMI_FL,
+//   NORTH_DISTRICT_SEATTLE_WA,
+// }
+
+// final locationValues = EnumValues({
+//   "Central Square, Boston, MA": Location.CENTRAL_SQUARE_BOSTON_MA,
+//   "East Side Park, Miami, FL": Location.EAST_SIDE_PARK_MIAMI_FL,
+//   "North District, Seattle, WA": Location.NORTH_DISTRICT_SEATTLE_WA,
+// });
+
+class EnumValues<T> {
+  Map<String, T> map;
+  late Map<T, String> reverseMap;
+
+  EnumValues(this.map);
+
+  Map<T, String> get reverse {
+    reverseMap = map.map((k, v) => MapEntry(v, k));
+    return reverseMap;
+  }
+}
+
+```
+
+### `lib\features\home\presentation\views\home.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:the_project/core/providers/hospitals_provider.dart';
+import 'package:the_project/features/details/presentation/views/doctor_details_screen.dart';
+import 'package:the_project/features/home/presentation/widgets/home_banner_slider.dart';
+import 'package:the_project/features/home/presentation/widgets/home_bottom_nav.dart';
+import 'package:the_project/features/home/presentation/widgets/home_header.dart';
+import 'package:the_project/features/home/presentation/widgets/home_search_bar.dart';
+import 'package:the_project/features/home/presentation/widgets/hospital_card.dart';
+import 'package:the_project/features/home/presentation/widgets/section_header.dart';
+import '../../../../core/providers/doctors_provider.dart';
+import '../widgets/doctor_card.dart';
+
+class HomePage extends ConsumerWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final doctorsAsync = ref.watch(doctorsProvider);
+    final hospitalsAsync = ref.watch(hospitalsProvider);
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      bottomNavigationBar: const HomeBottomNav(),
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            // Header: Location, Search, and Banner
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: 5,
+                  left: 20,
+                  right: 20,
+                  top: 20,
+                ),
+                child: Column(
+                  children: [
+                    HomeHeader(),
+                    SizedBox(height: 10),
+                    HomeSearchBar(),
+                    SizedBox(height: 8),
+                    HomeBannerSlider(),
+                  ],
+                ),
+              ),
+            ),
+
+            // Doctors Section
+            const SliverToBoxAdapter(child: SectionHeader(title: "Doctors")),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 170,
+                child: doctorsAsync.when(
+                  data: (doctors) => ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    itemCount: doctors.length,
+                    itemBuilder: (context, index) => InkWell(
+                      child: DoctorCard(doctor: doctors[index]),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                DoctorDetailsPage(index: index),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (err, stack) => Center(child: Text("Error: $err")),
+                ),
+              ),
+            ),
+
+            // Medical Centers Section
+            const SliverToBoxAdapter(child: SizedBox(height: 1)),
+            const SliverToBoxAdapter(
+              child: SectionHeader(title: "Nearby Medical Centers"),
+            ),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 230, // الارتفاع المناسب لكارت المستشفى
+                child: hospitalsAsync.when(
+                  data: (hospitals) => ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    itemCount: hospitals.length,
+                    itemBuilder: (context, index) =>
+                        HospitalCard(hospital: hospitals[index]),
+                  ),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (err, stack) => Center(child: Text("Error: $err")),
+                ),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+            // هنا يمكنك إضافة الـ Hospital List بنفس الأسلوب
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\home\presentation\widgets\doctor_card.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:the_project/features/home/domain/models/entities/doctor_model.dart';
+
+
+class DoctorCard extends StatelessWidget {
+  final DoctorModel doctor;
+
+  const DoctorCard({super.key, required this.doctor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: MediaQuery.of(context).size.width * 0.70,
+      margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          DoctorImageWidget(imageUrl: doctor.image),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  doctor.name,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1F2A37),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 6),
+                  child: Divider(
+                    height: 1,
+                    thickness: 0.5,
+                    color: Color(0xFFE5E7EB),
+                  ),
+                ),
+                Text(
+                  doctor.specialization,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.blueGrey[600],
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 16,
+                      color: Colors.grey,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        doctor.location,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: const Icon(
+                        Icons.star,
+                        color: Colors.amber,
+                        size: 16,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      "${doctor.rating}",
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      "|",
+                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "${doctor.patientsCount}  Reviews",
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class DoctorImageWidget extends StatelessWidget {
+  final String imageUrl;
+
+  const DoctorImageWidget({super.key, required this.imageUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Image.network(
+            imageUrl,
+            width: 109,
+            height: 109,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => Container(
+              width: 100,
+              height: 100,
+              color: Colors.grey[200],
+              child: const Icon(Icons.person, color: Colors.grey, size: 40),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 8,
+          right: 8,
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.6),
+              shape: BoxShape.circle,
+            ),
+            child: Image.asset("assets/images/Vect22or.png"),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+
+
+```
+
+### `lib\features\home\presentation\widgets\home_banner_slider.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+class HomeBannerSlider extends StatefulWidget {
+  const HomeBannerSlider({super.key});
+
+  @override
+  State<HomeBannerSlider> createState() => _HomeBannerSliderState();
+}
+
+class _HomeBannerSliderState extends State<HomeBannerSlider> {
+  
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+
+  
+  final List<Map<String, String>> bannerData = [
+    {
+      "title": "Looking for\nSpecialist Doctors?",
+      "subtitle": "Schedule an appointment with\nour top doctors.",
+    },
+    {
+      "title": "بحاجة دكتور ؟\nعناية طبيب?",
+      "subtitle": "الآن اتصل علينا\nأينما كنت.",
+    },
+    {
+      "title": "لو حاسس حالك مرضان\nوبدك نصائح",
+      "subtitle": "هنا الحل يا مريض\nمتوفرون دائما.",
+    },
+    {
+      "title": "لو حاسس حالك مرضان\nوبدك نصائح",
+      "subtitle": "هنا الحل يا مريض\nمتوفرون دائما.",
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        
+        SizedBox(
+          height: 165,
+          child: PageView.builder(
+            controller: _pageController,
+            onPageChanged: (index) {
+              setState(() {
+                _currentPage = index;
+              });
+            },
+            itemCount: bannerData.length,
+            itemBuilder: (context, index) => _buildBannerItem(index),
+          ),
+        ),
+
+        
+      ],
+    );
+  }
+
+  
+  Widget _buildBannerItem(int index) {
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: 4,
+      ), 
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: const Color(0xFF4FA99F),
+        borderRadius: BorderRadius.circular(20),
+        image: const DecorationImage(
+          image: AssetImage("assets/images/Image2111.png"),
+          alignment: Alignment.centerRight,
+        ),
+      ),
+      padding: const EdgeInsets.only(top: 11, left: 11, bottom: 5, right: 11),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            bannerData[index]["title"]!,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            bannerData[index]["subtitle"]!,
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+          const SizedBox(height: 40),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: List.generate(
+              bannerData.length,
+              (index) => _buildDot(index: index),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  
+  Widget _buildDot({required int index}) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      margin: const EdgeInsets.only(right: 8),
+      height: 7,
+      width: _currentPage == index ? 30 : 8, 
+      decoration: BoxDecoration(
+        color: _currentPage == index
+            ? const Color.fromARGB(255, 255, 255, 255)
+            : const Color(0xFFD8D8D8),
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\home\presentation\widgets\home_bottom_nav.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:the_project/features/Booking/presentation/views/my_bookings.dart';
+import 'package:the_project/features/details/presentation/views/doctor_details_screen.dart';
+
+import 'package:the_project/features/home/presentation/views/home.dart';
+import 'package:the_project/features/map/presentation/views/map.dart';
+import 'package:the_project/features/profile/presentation/views/profile_page.dart';
+
+class HomeBottomNav extends StatelessWidget {
+  const HomeBottomNav({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BottomNavigationBar(
+      type: BottomNavigationBarType.fixed,
+      showSelectedLabels: false,
+      showUnselectedLabels: false,
+      onTap: (value) {
+        if (value == 0) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => HomePage()),
+          );
+        } else if (value == 1) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => MapPage()),
+          );
+        } else if (value == 2) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => MyBookingsPage()),
+          );
+        } else if (value == 3) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => ProfilePage()),
+          );
+        }
+      },
+      backgroundColor: Color(0xFFFFFFFF),
+      selectedItemColor: const Color(0xFF4B5563),
+      items: const [
+        BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: ""),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.location_on_outlined),
+          label: "",
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.calendar_month_outlined),
+          label: "",
+        ),
+        BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: ""),
+      ],
+    );
+  }
+}
+
+```
+
+### `lib\features\home\presentation\widgets\home_header.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+class HomeHeader extends StatelessWidget {
+  const HomeHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.location_on, color: Color(0xFF0E1012)),
+        SizedBox(width: 5),
+        Text(
+          "Seattle, USA",
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        Icon(Icons.keyboard_arrow_down),
+      ],
+    );
+  }
+}
+
+```
+
+### `lib\features\home\presentation\widgets\home_search_bar.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:the_project/features/search/presentation/views/search.dart';
+
+class HomeSearchBar extends StatelessWidget {
+  const HomeSearchBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15),
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: TextField(
+        onTap: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => DoctorListPage()),
+          );
+        },
+        decoration: InputDecoration(
+          enabled: true,
+          icon: Icon(Icons.search, color: Colors.grey),
+          hintText: "Search doctor...",
+          border: InputBorder.none,
+        ),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\home\presentation\widgets\hospital_card.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import '../../domain/models/entities/medical_model.dart';
+
+class HospitalCard extends StatelessWidget {
+  final MedicalModel hospital; 
+
+  const HospitalCard({super.key, required this.hospital});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: MediaQuery.of(context).size.width * 0.65,
+      margin: const EdgeInsets.only(right: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          
+          Expanded(
+            flex: 3,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(8),
+              ),
+              child: hospital.image != null
+                  ? Image.network(
+                      hospital.image!,
+
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          Container(color: Colors.grey[200]),
+                    )
+                  : Container(color: Colors.grey[200]),
+            ),
+          ),
+          
+          Expanded(
+            flex: 4,
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    hospital.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      fontFamily: "inter",
+                      color: Color(0xFF4B5563),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 14,
+                        color: Colors.grey,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          hospital.location.toString(),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Text(
+                        "${hospital.rating}.0",
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                          fontFamily: "inter",
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+
+                      const SizedBox(width: 4),
+                      ...List.generate(
+                        5,
+                        (index) => Icon(
+                          Icons.star,
+                          size: 12,
+                          color: index < hospital.rating
+                              ? Colors.amber
+                              : Colors.grey[300],
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        "( ${hospital.reviewsCount} Reviews )",
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w100,
+                          fontSize: 12,
+                          fontFamily: "inter",
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                  ),
+                  
+                  Expanded(child: Divider(color: Color(0xFFE5E7EB))),
+                  
+                  SizedBox(
+                    
+                    
+                    child: Row(
+                      children: [
+                        
+                        Builder(
+                          builder: (context) {
+                            return Expanded(
+                              child: SizedBox(
+                                height: 16,
+                                width: 16,
+                                child: Image.asset(
+                                  "assets/images/routing.png",
+                                  height: 5,
+                                  width: 5,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        SizedBox(width: 2),
+                        Text(
+                          hospital.distance,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w100,
+                            fontSize: 10,
+                            fontFamily: "inter",
+                            color: Color(0xFF6B7280),
+                          ),
+                        ),
+                        SizedBox(width: 75),
+                        
+                        
+                        
+                        
+                        
+                        Builder(
+                          builder: (context) {
+                            return Expanded(
+                              child: SizedBox(
+                                height: 15,
+                                width: 15,
+                                child: Image.asset(
+                                  "assets/images/hospital.png",
+                                  height: 5,
+                                  width: 5,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        SizedBox(width: 2),
+                        Text(
+                          "Hospital",
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w100,
+                            fontSize: 10,
+                            fontFamily: "inter",
+                            color: Color(0xFF6B7280),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\home\presentation\widgets\medical.dart`
+
+```dart
+// : SingleChildScrollView(
+//           padding: const EdgeInsets.all(20),
+//           child: Column(
+//             crossAxisAlignment: CrossAxisAlignment.start,
+//             children: [
+//               // Doctors List
+//               SizedBox(
+//                 height: 120,
+//                 child: doctorsAsync.when(
+//                   data: (list) => ListView.builder(
+//                     scrollDirection: Axis.horizontal,
+//                     itemCount: list.length,
+//                     itemBuilder: (context, index) => DoctorCard(doctor: list[index]),
+//                   ),
+//                   loading: () => const Center(child: CircularProgressIndicator()),
+//                   error: (e, _) => Text("Error: $e"),
+//                 ),
+//               ),
+
+//               const SizedBox(height: 30),
+//               const Text("Nearby Medical Centers", 
+//                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1D2939))),
+//               const SizedBox(height: 16),
+
+//               // Hospitals List
+//               SizedBox(
+//                 height: 250,
+//                 child: hospitalsAsync.when(
+//                   data: (list) => ListView.builder(
+//                     scrollDirection: Axis.horizontal,
+//                     itemCount: list.length,
+//                     itemBuilder: (context, index) {
+//                       final item = list[index];
+//                       return Container(
+//                         width: 240,
+//                         margin: const EdgeInsets.only(right: 16),
+//                         decoration: BoxDecoration(
+//                           color: Colors.white,
+//                           borderRadius: BorderRadius.circular(20),
+//                         ),
+//                         child: Column(
+//                           crossAxisAlignment: CrossAxisAlignment.start,
+//                           children: [
+//                             ClipRRect(
+//                               borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+//                               child: Image.network(item.image, height: 140, width: double.infinity, fit: BoxFit.cover),
+//                             ),
+//                             Padding(
+//                               padding: const EdgeInsets.all(12),
+//                               child: Column(
+//                                 crossAxisAlignment: CrossAxisAlignment.start,
+//                                 children: [
+//                                   Text(item.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+//                                   Text(item.location.toString().split('.').last, style: const TextStyle(fontSize: 12)),
+//                                   Row(
+//                                     children: [
+//                                       const Icon(Icons.star, color: Colors.orange, size: 14),
+//                                       Text(" ${item.rating} (${item.reviewsCount} Reviews)"),
+//                                     ],
+//                                   ),
+//                                 ],
+//                               ),
+//                             )
+//                           ],
+//                         ),
+//                       );
+//                     },
+//                   ),
+//                   loading: () => const Center(child: CircularProgressIndicator()),
+//                   error: (e, _) => Text("Error: $e"),
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ),
+   
+```
+
+### `lib\features\home\presentation\widgets\section_header.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+class SectionHeader extends StatelessWidget {
+  final String title;
+  const SectionHeader({super.key, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Text(
+        title,
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\login\data\auth_repository_impl.dart`
+
+```dart
+import 'package:the_project/features/login/domain/repositories/auth_repository.dart';
+
+class AuthRepositoryImpl implements AuthRepository {
+  @override
+  Future<void> login(String email, String password) async {
+    await Future.delayed(const Duration(seconds: 2));
+    if (email == "test@mail.com" && password == "123456") {
+      return;
+    } else {
+      throw Exception("خطأ في البريد أو كلمة المرور");
+    }
+  }
+}
+
+```
+
+### `lib\features\login\domain\models\entities\login_model.dart`
+
+```dart
+import 'dart:convert';
+
+LoginModel loginFromMap(String str) => LoginModel.fromMap(json.decode(str));
+
+String loginToMap(LoginModel data) => json.encode(data.toMap());
+
+class LoginModel {
+  final String email;
+  final String password;
+
+  LoginModel({required this.email, required this.password});
+
+  factory LoginModel.fromMap(Map<String, dynamic> json) =>
+      LoginModel(email: json["email"], password: json["password"]);
+
+  Map<String, dynamic> toMap() => {"email": email, "password": password};
+}
+
+```
+
+### `lib\features\login\domain\repositories\auth_repository.dart`
+
+```dart
+abstract class AuthRepository {
+  Future<void> login(String email, String password);
+}
+
+```
+
+### `lib\features\login\presentation\providers\auth_provider.dart`
+
+```dart
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:the_project/features/login/domain/repositories/auth_repository.dart';
+
+import 'package:the_project/features/login/data/auth_repository_impl.dart';
+
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return AuthRepositoryImpl();
+});
+
+final loginControllerProvider =
+    StateNotifierProvider<LoginNotifier, AsyncValue<void>>((ref) {
+      return LoginNotifier(ref.watch(authRepositoryProvider));
+    });
+
+class LoginNotifier extends StateNotifier<AsyncValue<void>> {
+  final AuthRepository _repository;
+  LoginNotifier(this._repository) : super(const AsyncValue.data(null));
+
+  Future<void> login(String email, String password) async {
+    state = const AsyncValue.loading();
+    try {
+      await _repository.login(email, password);
+      state = const AsyncValue.data(null);
+    } catch (e, stack) {
+      state = AsyncValue.error(e, stack);
+    }
+  }
+}
+
+```
+
+### `lib\features\login\presentation\views\login.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+import 'package:the_project/features/profile/presentation/views/profile_page.dart';
+
+class Login extends StatelessWidget {
+  const Login({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final emailController = TextEditingController();
+    final passwordController = TextEditingController();
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFFFFF),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 80),
+              Image.asset("assets/images/Vector.png", height: 66),
+              const SizedBox(height: 16),
+              Image.asset("assets/images/HealthPal.png", height: 25),
+              const SizedBox(height: 32),
+
+              const Text(
+                "Hi, Welcome Back!",
+                style: TextStyle(
+                  fontFamily: "Inter",
+                  color: Color(0xFF1C2A3A),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "Hope you’re doing fine.",
+                style: TextStyle(
+                  color: Color(0xFF6B7280),
+                  fontFamily: "inter",
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+              const SizedBox(height: 32),
+              TextFormField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(
+                  hintText: 'Your Email',
+                  hintStyle: const TextStyle(
+                    fontFamily: "inter",
+
+                    fontSize: 14,
+                    fontWeight: FontWeight.w100,
+                    color: Color(0xFF9CA3AF),
+                  ),
+                  prefixIcon: Image.asset("assets/images/sms.png"),
+                  filled: true,
+                  fillColor: const Color(0xFFF9FAFB),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 20,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF1C2A3A),
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              TextFormField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  hintText: 'Password',
+                  hintStyle: const TextStyle(
+                    fontFamily: "inter",
+
+                    fontSize: 14,
+                    fontWeight: FontWeight.w100,
+                    color: Color(0xFF9CA3AF),
+                  ),
+                  prefixIcon: Image.asset("assets/images/lock.png"),
+                  filled: true,
+                  fillColor: const Color(0xFFF9FAFB),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 20,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF1C2A3A),
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 23),
+
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () {},
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1C2A3A),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(64),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Text(
+                    "Sign In",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontFamily: "inter",
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              Row(
+                children: const [
+                  Expanded(child: Divider(color: Color(0xFFE5E7EB))),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      "or",
+                      style: TextStyle(
+                        fontFamily: "inter",
+                        color: Color(0xFF6B7280),
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                  Expanded(child: Divider(color: Color(0xFFE5E7EB))),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              OutlinedButton(
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 56),
+                  side: const BorderSide(color: Color(0xFFE4E7EC)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 20,
+                      child: Image.asset("assets/images/Google - Original.png"),
+                    ),
+                    const SizedBox(width: 12),
+                    const Text(
+                      "Sign In with Google",
+                      style: TextStyle(
+                        fontFamily: "inter",
+                        color: Color(0xFF1C2A3A),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              OutlinedButton(
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 56),
+                  side: const BorderSide(color: Color(0xFFE4E7EC)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Icon(Icons.facebook, color: Color(0xFF1877F2), size: 28),
+                    SizedBox(width: 12),
+                    Text(
+                      "Sign In with Facebook",
+                      style: TextStyle(
+                        fontFamily: "inter",
+                        color: Color(0xFF1C2A3A),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              TextButton(
+                onPressed: () {},
+                child: const Text(
+                  "Forgot password?",
+                  style: TextStyle(
+                    color: Color(0xFF2E6FF1),
+                    fontFamily: "inter",
+                    fontSize: 14,
+
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "Don’t have an account yet? ",
+                    style: TextStyle(color: Color(0xFF667085)),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => ProfilePage()),
+                      );
+                    },
+                    child: const Text(
+                      "Sign up",
+                      style: TextStyle(
+                        color: Color(0xFF2E6FF1),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 32),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\map\presentation\views\map.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:the_project/core/providers/hospitals_provider.dart';
+import 'package:the_project/features/home/presentation/widgets/home_bottom_nav.dart';
+import 'package:the_project/features/home/presentation/widgets/hospital_card.dart';
+
+class MapPage extends ConsumerWidget {
+  const MapPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hospitalsAsync = ref.watch(hospitalsProvider);
+    return Scaffold(
+      backgroundColor: Colors.white,
+      bottomNavigationBar: const HomeBottomNav(),
+      body: Container(
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage("assets/images/MapImage.png"),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Column(
+          children: [
+            
+            SizedBox(
+              height: 500,
+              width: double.infinity,
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: 100,
+                    left: 45,
+                    height: 51,
+                    width: 44,
+                    child: Image.asset(
+                      "assets/images/LocationImage.png",
+                      errorBuilder: (context, error, stackTrace) =>
+                          Icon(Icons.location_on, size: 44, color: Colors.red),
+                    ),
+                  ),
+                  Positioned(
+                    top: 50,
+                    left: 220,
+                    height: 51,
+                    width: 44,
+                    child: Image.asset(
+                      "assets/images/LocationImage2.png",
+                      errorBuilder: (context, error, stackTrace) =>
+                          Icon(Icons.location_on, size: 44, color: Colors.red),
+                    ),
+                  ),
+                  Positioned(
+                    top: 220,
+                    left: 90,
+                    height: 51,
+                    width: 44,
+                    child: Image.asset(
+                      "assets/images/LocationImage3.png",
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          Icon(Icons.location_on, size: 44, color: Colors.red),
+                    ),
+                  ),
+                  Positioned(
+                    top: 300,
+                    left: 120,
+                    
+                    
+                    child: Image.asset(
+                      "assets/images/LocationImage.png",
+                      errorBuilder: (context, error, stackTrace) {
+                        print(
+                          "Failed to load image: $error",
+                        ); 
+                        return Icon(
+                          Icons.location_on,
+                          size: 44,
+                          color: Colors.red,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 20),
+            SizedBox(
+              height: 230,
+              child: hospitalsAsync.when(
+                data: (hospitals) => ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  itemCount: hospitals.length,
+                  itemBuilder: (context, index) =>
+                      HospitalCard(hospital: hospitals[index]),
+                ),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (err, stack) => Center(child: Text("Error: $err")),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\onboarding\presentation\views\onboarding.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:the_project/features/login/presentation/views/login.dart';
+import 'package:the_project/features/onboarding/presentation/widgets/on_boarding_content.dart';
+
+void main() => runApp(const MaterialApp(home: MedicalOnboarding()));
+
+class MedicalOnboarding extends StatefulWidget {
+  const MedicalOnboarding({super.key});
+
+  @override
+  State<MedicalOnboarding> createState() => _MedicalOnboardingState();
+}
+
+class _MedicalOnboardingState extends State<MedicalOnboarding> {
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+
+  final List<Map<String, String>> onboardingData = [
+    {
+      "title": "Meet Doctors Online",
+      "subtitle":
+          "Connect with Specialized Doctors Online for Convenient and Comprehensive Medical Consultations.",
+      "image": "assets/images/doctor1.png",
+    },
+    {
+      "title": "Connect with Specialists",
+      "subtitle":
+          "Connect with Specialized Doctors Online for Convenient and Comprehensive Medical Consultations.",
+      "image": "assets/images/doctor2.png",
+    },
+    {
+      "title": "Thousands of Online Specialists",
+      "subtitle":
+          " Explore a Vast Array of Online Medical Specialists, Offering an Extensive Range of Expertise Tailored to Your Healthcare Needs.",
+      "image": "assets/images/doctor3.png",
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Column(
+        children: [
+          Expanded(
+            child: PageView.builder(
+              controller: _pageController,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentPage = index;
+                });
+              },
+              itemCount: onboardingData.length,
+              itemBuilder: (context, index) => OnboardingContent(
+                image: onboardingData[index]["image"]!,
+                title: onboardingData[index]["title"]!,
+                subtitle: onboardingData[index]["subtitle"]!,
+              ),
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 20.0,
+            ),
+            child: Column(
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (_currentPage < onboardingData.length - 1) {
+                        _pageController.nextPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeIn,
+                        );
+                      } else {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (context) => Login()),
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1C2A3A),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(64),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: const Text(
+                      "Next",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28.5),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    onboardingData.length,
+                    (index) => buildDot(index: index),
+                  ),
+                ),
+                const SizedBox(height: 14.5),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (context) => Login()),
+                    );
+                  },
+                  child: const Text(
+                    "Skip",
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  AnimatedContainer buildDot({required int index}) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      margin: const EdgeInsets.only(right: 8),
+      height: 8,
+      width: _currentPage == index ? 24 : 8,
+      decoration: BoxDecoration(
+        color: _currentPage == index
+            ? const Color(0xFF1D2939)
+            : Colors.grey.shade400,
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\onboarding\presentation\widgets\on_boarding_content.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+class OnboardingContent extends StatelessWidget {
+  final String image, title, subtitle;
+
+  const OnboardingContent({
+    super.key,
+    required this.image,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          flex: 4,
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage(image),
+                fit: BoxFit.none,
+              ),
+            ),
+          ),
+        ),
+
+        Expanded(
+          flex: 1,
+          child: Padding(
+            padding: const EdgeInsets.only(
+              top: 28.5,
+              bottom: 0,
+              left: 28.5,
+              right: 28.5,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: "SourceSansPro",
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF344054),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: "SourceSansPro",
+                    fontSize: 14,
+                    color: Colors.grey,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+```
+
+### `lib\features\profile\presentation\providers\profile_provider.dart`
+
+```dart
+
+```
+
+### `lib\features\profile\presentation\views\profile_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:the_project/features/favorite/presentation/views/favorite.dart';
+import 'package:the_project/features/home/presentation/views/home.dart';
+import 'package:the_project/features/login/presentation/views/login.dart';
+
+class ProfilePage extends ConsumerWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: InkWell(
+          onTap: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => HomePage()),
+            );
+          },
+          child: const Icon(Icons.arrow_back, color: Colors.black87),
+        ),
+        title: const Text('Profile'),
+        centerTitle: true,
+      ),
+
+      body: Column(
+        children: [
+          const SizedBox(height: 20),
+          _buildProfileHeader(),
+          const SizedBox(height: 30),
+          _buildMenuItem(Icons.person_outline, "Edit Profile"),
+          _buildMenuItem(
+            Icons.favorite_border,
+            "Favorite",
+            isDestructive: false,
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => FavoritePage()),
+              );
+            },
+          ),
+          _buildMenuItem(Icons.notifications_none, "Notifications"),
+          _buildMenuItem(Icons.settings_outlined, "Settings"),
+          _buildMenuItem(Icons.help_outline, "Help and Support"),
+          _buildMenuItem(Icons.verified_user_outlined, "Terms and Conditions"),
+          _buildMenuItem(
+            Icons.logout,
+            "Log Out",
+            isDestructive: true,
+            onTap: () {
+              _showLogoutDialog(context, ref);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileHeader() {
+    return Column(
+      children: [
+        Stack(
+          alignment: Alignment.bottomRight,
+          children: [
+            const CircleAvatar(
+              radius: 60,
+              backgroundImage: AssetImage('ASSETS/IMAGES/Vecto11r.png'),
+            ),
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: const Color(0xFF1A2E35),
+              child: Icon(Icons.edit, color: Colors.white, size: 18),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          "Daniel Martinez",
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        const Text("+123 856479683", style: TextStyle(color: Colors.grey)),
+      ],
+    );
+  }
+
+  Widget _buildMenuItem(
+    IconData icon,
+    String title, {
+    bool isDestructive = false,
+    VoidCallback? onTap,
+  }) {
+    return ListTile(
+      leading: Icon(icon, color: isDestructive ? Colors.red : Colors.black87),
+      title: Text(
+        title,
+        style: TextStyle(color: isDestructive ? Colors.red : Colors.black87),
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              "Logout",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const Divider(),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: Text("Are you sure you want to log out?"),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.grey[200],
+                      foregroundColor: Colors.black,
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text("Cancel"),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1A2E35),
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed:
+                        //  () =>
+                        //     ref.read(profileControllerProvider.notifier).logout(),
+                        () {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (context) => Login()),
+                          );
+                        },
+                    child: const Text("Yes, Logout"),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\search\domain\repositories\doctor_repository.dart`
+
+```dart
+import 'package:the_project/features/home/domain/models/entities/doctor_model.dart';
+
+abstract class DoctorRepository {
+  Future<List<DoctorModel>> getDoctors();
+}
+
+```
+
+### `lib\features\search\presentation\providers\search_provider.dart`
+
+```dart
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:the_project/features/home/domain/models/entities/doctor_model.dart';
+import 'package:the_project/core/providers/doctors_provider.dart';
+
+part 'search_provider.g.dart';
+
+@riverpod
+class DoctorNotifier extends _$DoctorNotifier {
+  @override
+  FutureOr<List<DoctorModel>> build() async {
+    
+    
+    final List<DoctorModel> doctors = await ref.watch(doctorsProvider.future);
+
+    return doctors;
+  }
+}
+
+```
+
+### `lib\features\search\presentation\providers\search_provider.g.dart`
+
+```dart
+
+
+part of 'search_provider.dart';
+
+
+
+
+
+
+
+
+@ProviderFor(DoctorNotifier)
+final doctorProvider = DoctorNotifierProvider._();
+
+final class DoctorNotifierProvider
+    extends $AsyncNotifierProvider<DoctorNotifier, List<DoctorModel>> {
+  DoctorNotifierProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'doctorProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$doctorNotifierHash();
+
+  @$internal
+  @override
+  DoctorNotifier create() => DoctorNotifier();
+}
+
+String _$doctorNotifierHash() => r'a99a378b22ae1fc490b3cb8b612a556d3c34421a';
+
+abstract class _$DoctorNotifier extends $AsyncNotifier<List<DoctorModel>> {
+  FutureOr<List<DoctorModel>> build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<List<DoctorModel>>, List<DoctorModel>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<List<DoctorModel>>, List<DoctorModel>>,
+              AsyncValue<List<DoctorModel>>,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}
+
+```
+
+### `lib\features\search\presentation\views\search.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:the_project/core/providers/doctors_provider.dart';
+import 'package:the_project/features/home/presentation/views/home.dart';
+
+import '../widgets/doctor_card.dart';
+
+class DoctorListPage extends ConsumerWidget {
+  const DoctorListPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final doctorsAsync = ref.watch(doctorsProvider);
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        leading: InkWell(
+          onTap: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => HomePage()),
+            );
+          },
+          child: const Icon(Icons.arrow_back, color: Colors.black87),
+        ),
+        title: const Text(
+          "All Doctors",
+          style: TextStyle(
+            color: Color(0xFF334155),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: "Search doctor...",
+                prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: doctorsAsync.when(
+              data: (doctors) => ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: doctors.length,
+                itemBuilder: (context, index) =>
+                    DoctorCard(doctor: doctors[index]),
+              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, stack) => Center(child: Text('Error: $err')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\search\presentation\views\sss.dart`
+
+```dart
+// import 'package:flutter/material.dart';
+// import 'package:flutter_riverpod/flutter_riverpod.dart';
+// import '../providers/search_provider.dart';
+// import '../widgets/doctor_card.dart';
+
+// class DoctorsSearchPage extends ConsumerWidget {
+//   const DoctorsSearchPage({super.key});
+
+//   @override
+//   Widget build(BuildContext context, WidgetRef ref) {
+//     // استماع لحالة الـ Provider (Loading, Error, Data)
+//     final doctorsState = ref.watch(doctorsNotifierProvider);
+
+//     return Scaffold(
+//       backgroundColor: Colors.white,
+//       appBar: AppBar(
+//         backgroundColor: Colors.white,
+//         elevation: 0,
+//         title: const Text("All Doctors", style: TextStyle(color: Colors.black)),
+//         centerTitle: true,
+//         leading: IconButton(
+//           icon: const Icon(Icons.arrow_back, color: Colors.black),
+//           onPressed: () => Navigator.pop(context),
+//         ),
+//       ),
+//       body: Column(
+//         children: [
+//           Padding(
+//             padding: const EdgeInsets.all(16.0),
+//             child: TextField(
+//               onChanged: (val) => ref.read(doctorsNotifierProvider.notifier).searchDoctors(val),
+//               decoration: InputDecoration(
+//                 hintText: "Search doctor...",
+//                 prefixIcon: const Icon(Icons.search),
+//                 filled: true,
+//                 fillColor: Colors.grey[100],
+//                 border: OutlineInputBorder(
+//                   borderRadius: BorderRadius.circular(12),
+//                   borderSide: BorderSide.none,
+//                 ),
+//               ),
+//             ),
+//           ),
+//           Expanded(
+//             child: doctorsState.when(
+//               data: (list) => ListView.builder(
+//                 padding: const EdgeInsets.symmetric(horizontal: 16),
+//                 itemCount: list.length,
+//                 itemBuilder: (context, index) => DoctorCard(doctor: list[index]),
+//               ),
+//               loading: () => const Center(child: CircularProgressIndicator()),
+//               error: (err, stack) => Center(
+//                 child: Column(
+//                   mainAxisAlignment: MainAxisAlignment.center,
+//                   children: [
+//                     const Text("Something went wrong"),
+//                     TextButton(
+//                       onPressed: () => ref.invalidate(doctorsNotifierProvider),
+//                       child: const Text("Retry"),
+//                     )
+//                   ],
+//                 ),
+//               ),
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+```
+
+### `lib\features\search\presentation\widgets\doctor_card.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:the_project/features/home/domain/models/entities/doctor_model.dart';
+
+class DoctorCard extends StatelessWidget {
+  final DoctorModel doctor;
+
+  const DoctorCard({super.key, required this.doctor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Image Section
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              doctor.image,
+              width: 100,
+              height: 100,
+              fit: BoxFit.cover,
+              errorBuilder: (c, e, s) =>
+                  Container(color: Colors.grey[200], width: 100, height: 100),
+            ),
+          ),
+          const SizedBox(width: 16),
+          // Info Section
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        " ${doctor.name}",
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.favorite_border,
+                      size: 20,
+                      color: Colors.grey,
+                    ),
+                  ],
+                ),
+                const Divider(height: 12),
+                Text(
+                  doctor.specialization,
+                  style: const TextStyle(color: Colors.blueGrey, fontSize: 14),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on, size: 14, color: Colors.grey),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        doctor.location,
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(Icons.star, color: Colors.orange, size: 18),
+                    const SizedBox(width: 4),
+                    Text(
+                      doctor.rating.toString(),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "|  ${doctor.reviews.length} Reviews",
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+```
+
+### `lib\features\splash\presentation\views\splash.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+import 'package:the_project/features/onboarding/presentation/views/onboarding.dart';
+
+class Splash extends StatefulWidget {
+  const Splash({super.key});
+
+  @override
+  State<Splash> createState() => _SplashState();
+}
+
+class _SplashState extends State<Splash> {
+  @override
+  void initState() {
+    Future.delayed(Duration(microseconds: 30), () {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => MedicalOnboarding()),
+      );
+    });
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        
+        height: 844,
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage("assets/images/Background1.png"),
+            fit: BoxFit.none,
+          ),
+        ),
+
+        child: Center(child: Image.asset("assets/images/Logo.png")),
+      ),
+    );
+  }
+}
+
+```
+
